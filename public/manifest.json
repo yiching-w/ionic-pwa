@@ -1,0 +1,33 @@
+{
+    "name": "PWA 功能測試",
+    "short_name": "PWA Demo",
+    "description": "測試各種 PWA 功能的示範應用",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#667eea",
+    "theme_color": "#667eea",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "icons/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/icon.svg",
+            "sizes": "512x512",
+            "type": "image/svg+xml",
+            "purpose": "maskable"
+        }
+    ],
+    "categories": ["utilities", "productivity"],
+    "shortcuts": [
+        {
+            "name": "開啟相機",
+            "short_name": "相機",
+            "description": "快速開啟相機功能",
+            "url": "/?action=camera"
+        }
+    ]
+}

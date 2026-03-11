@@ -1,0 +1,27 @@
+<div
+  class="splash-screen"
+  [class.hide]="isHiding"
+  *ngIf="isVisible"
+  (touchstart)="onTouchStart($event)"
+  (touchmove)="onTouchMove($event)"
+>
+  <div class="splash-content">
+    <div class="splash-icon">
+      <ion-icon name="phone-portrait-outline"></ion-icon>
+    </div>
+    <h1>PWA Demo</h1>
+    <p class="splash-subtitle">PWA 功能測試應用</p>
+    <ion-button
+      class="enter-btn"
+      fill="solid"
+      color="light"
+      (click)="onEnterClick()"
+    >
+      點擊進入
+    </ion-button>
+    <p class="splash-hint">或向上滑動進入</p>
+    <div class="swipe-indicator">
+      <ion-icon name="chevron-up-outline" class="swipe-arrow"></ion-icon>
+    </div>
+  </div>
+</div>

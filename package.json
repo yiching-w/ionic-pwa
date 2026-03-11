@@ -1,0 +1,11 @@
+{
+  "name": "pwa-demo",
+  "version": "1.0.0",
+  "description": "PWA 功能測試示範應用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "icons": "node generate-icons.js"
+  },
+  "private": true
+}

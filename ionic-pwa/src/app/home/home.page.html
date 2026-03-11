@@ -1,0 +1,250 @@
+<!-- 啟動畫面 -->
+<app-splash-screen *ngIf="showSplash" (enter)="onSplashEnter()"></app-splash-screen>
+
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>PWA 功能測試</ion-title>
+    <ion-buttons slot="end" *ngIf="fullscreenSupported">
+      <ion-button (click)="toggleFullscreen()">
+        <ion-icon [name]="isFullscreen ? 'contract-outline' : 'expand-outline'" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-header collapse="condense">
+    <ion-toolbar color="primary">
+      <ion-title size="large">PWA 功能測試</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- 狀態標籤 -->
+  <div class="status-badge">
+    <ion-chip color="primary">
+      <ion-icon name="checkmark-circle"></ion-icon>
+      <ion-label>{{ pwaStatus }}</ion-label>
+    </ion-chip>
+  </div>
+
+  <!-- QR Code 區塊 (桌面版) -->
+  <ion-card *ngIf="isDesktop">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="qr-code-outline"></ion-icon>
+        掃描 QR Code
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>用手機掃描下方 QR Code 開啟此 PWA</p>
+      <div class="qr-code-container">
+        <img [src]="qrCodeUrl" alt="QR Code" />
+      </div>
+      <p class="qr-url">{{ currentUrl }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 安裝提示 -->
+  <ion-card *ngIf="canInstall">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="download-outline"></ion-icon>
+        安裝應用
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>將此應用安裝到您的裝置</p>
+      <ion-button expand="block" color="success" (click)="installPwa()">
+        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+        安裝到主螢幕
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 網路狀態 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="wifi-outline"></ion-icon>
+        網路狀態
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="status-row">
+        <span>{{ networkStatus.connected ? '已連線' : '離線中' }}</span>
+        <div class="indicator" [class.online]="networkStatus.connected" [class.offline]="!networkStatus.connected"></div>
+      </div>
+      <p *ngIf="networkStatus.connectionType !== 'unknown'">連線類型: {{ networkStatus.connectionType }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 地理位置 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="location-outline"></ion-icon>
+        地理位置
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button expand="block" (click)="getLocation()" [disabled]="geoLoading">
+        <ion-icon name="navigate-outline" slot="start"></ion-icon>
+        取得位置
+        <ion-spinner *ngIf="geoLoading" name="crescent" slot="end"></ion-spinner>
+      </ion-button>
+      <p class="result-text" [innerHTML]="geoResult | newlineToBr"></p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 相機 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="camera-outline"></ion-icon>
+        相機存取
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="button-row">
+        <ion-button (click)="openCamera()" [disabled]="cameraLoading">
+          <ion-icon name="camera" slot="start"></ion-icon>
+          拍照
+        </ion-button>
+        <ion-button (click)="pickPhoto()" [disabled]="cameraLoading" color="secondary">
+          <ion-icon name="images" slot="start"></ion-icon>
+          相簿
+        </ion-button>
+      </div>
+      <img *ngIf="cameraPhoto" [src]="cameraPhoto" class="photo-result" alt="拍攝的照片" />
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 震動 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="phone-portrait-outline"></ion-icon>
+        裝置震動
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="button-row">
+        <ion-button (click)="vibrate()">
+          <ion-icon name="radio-outline" slot="start"></ion-icon>
+          震動測試
+        </ion-button>
+        <ion-button (click)="vibratePattern()" color="secondary">
+          <ion-icon name="musical-notes-outline" slot="start"></ion-icon>
+          節奏震動
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 通知 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="notifications-outline"></ion-icon>
+        推送通知
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button expand="block" (click)="sendNotification()">
+        <ion-icon name="paper-plane-outline" slot="start"></ion-icon>
+        發送通知
+      </ion-button>
+      <p class="result-text">{{ notifyStatus }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 裝置方向 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="compass-outline"></ion-icon>
+        裝置方向
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button expand="block" (click)="toggleOrientation()" [color]="orientationEnabled ? 'danger' : 'primary'">
+        <ion-icon [name]="orientationEnabled ? 'stop-outline' : 'play-outline'" slot="start"></ion-icon>
+        {{ orientationEnabled ? '停用感測器' : '啟用感測器' }}
+      </ion-button>
+      <div class="orientation-result">
+        <p>Alpha: <strong>{{ orientation.alpha !== null ? (orientation.alpha | number:'1.1-1') : '-' }}</strong>°</p>
+        <p>Beta: <strong>{{ orientation.beta !== null ? (orientation.beta | number:'1.1-1') : '-' }}</strong>°</p>
+        <p>Gamma: <strong>{{ orientation.gamma !== null ? (orientation.gamma | number:'1.1-1') : '-' }}</strong>°</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 電池狀態 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="battery-half-outline"></ion-icon>
+        電池狀態
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div *ngIf="batterySupported && battery; else noBattery">
+        <p>電量: <strong>{{ battery.level }}%</strong></p>
+        <p>充電中: <strong>{{ battery.charging ? '是' : '否' }}</strong></p>
+      </div>
+      <ng-template #noBattery>
+        <p>您的瀏覽器不支援電池 API</p>
+      </ng-template>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 本地儲存 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="save-outline"></ion-icon>
+        本地儲存
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-input
+        [(ngModel)]="storageInput"
+        placeholder="輸入要儲存的內容"
+        fill="outline"
+        class="storage-input"
+      ></ion-input>
+      <div class="button-row">
+        <ion-button (click)="saveData()">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          儲存
+        </ion-button>
+        <ion-button (click)="loadData()" color="secondary">
+          <ion-icon name="folder-open-outline" slot="start"></ion-icon>
+          讀取
+        </ion-button>
+      </div>
+      <p class="result-text">{{ storageResult }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 分享功能 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="share-social-outline"></ion-icon>
+        分享功能
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button expand="block" (click)="share()">
+        <ion-icon name="share-outline" slot="start"></ion-icon>
+        分享此應用
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- 頁尾 -->
+  <div class="footer">
+    <p>PWA Demo - 離線也能使用</p>
+  </div>
+</ion-content>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="PWA 功能測試應用">
+    <title>PWA 功能測試</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 啟動畫面 -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">📱</div>
+            <h1>PWA Demo</h1>
+            <p class="splash-subtitle">PWA 功能測試應用</p>
+            <button id="enter-btn" class="enter-btn">點擊進入</button>
+            <p class="splash-hint" id="splash-hint">或向上滑動進入</p>
+            <div class="swipe-indicator">
+                <span class="swipe-arrow">↑</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>PWA 功能測試</h1>
+            <p class="status" id="status">檢測中...</p>
+        </header>
+
+        <main>
+            <!-- QR Code 區塊 -->
+            <section class="card" id="qr-section">
+                <h2>掃描 QR Code</h2>
+                <p>用手機掃描下方 QR Code 開啟此 PWA</p>
+                <div id="qr-code" style="text-align: center; margin: 15px 0;"></div>
+                <p id="qr-url" style="font-size: 0.8rem; word-break: break-all; color: #888;"></p>
+            </section>
+
+            <!-- 安裝提示 -->
+            <section class="card" id="install-section" style="display: none;">
+                <h2>安裝應用</h2>
+                <p>將此應用安裝到您的裝置</p>
+                <button id="install-btn" class="btn primary">安裝到主螢幕</button>
+            </section>
+
+            <!-- 離線狀態 -->
+            <section class="card">
+                <h2>網路狀態</h2>
+                <p id="network-status">檢測中...</p>
+                <div class="indicator" id="network-indicator"></div>
+            </section>
+
+            <!-- 地理位置 -->
+            <section class="card">
+                <h2>地理位置</h2>
+                <button id="geo-btn" class="btn">取得位置</button>
+                <p id="geo-result">尚未取得</p>
+            </section>
+
+            <!-- 相機 -->
+            <section class="card">
+                <h2>相機存取</h2>
+                <button id="camera-btn" class="btn">開啟相機</button>
+                <video id="camera-video" autoplay playsinline style="display: none;"></video>
+                <button id="capture-btn" class="btn" style="display: none;">拍照</button>
+                <canvas id="photo-canvas" style="display: none;"></canvas>
+                <img id="photo-result" style="display: none;">
+            </section>
+
+            <!-- 震動 -->
+            <section class="card">
+                <h2>裝置震動</h2>
+                <button id="vibrate-btn" class="btn">震動測試</button>
+                <button id="vibrate-pattern-btn" class="btn">節奏震動</button>
+            </section>
+
+            <!-- 通知 -->
+            <section class="card">
+                <h2>推送通知</h2>
+                <button id="notify-btn" class="btn">發送通知</button>
+                <p id="notify-status">尚未啟用</p>
+            </section>
+
+            <!-- 裝置方向 -->
+            <section class="card">
+                <h2>裝置方向</h2>
+                <button id="orientation-btn" class="btn">啟用感測器</button>
+                <div id="orientation-result">
+                    <p>Alpha: <span id="alpha">-</span>°</p>
+                    <p>Beta: <span id="beta">-</span>°</p>
+                    <p>Gamma: <span id="gamma">-</span>°</p>
+                </div>
+            </section>
+
+            <!-- 電池狀態 -->
+            <section class="card">
+                <h2>電池狀態</h2>
+                <div id="battery-info">
+                    <p>電量: <span id="battery-level">-</span></p>
+                    <p>充電中: <span id="battery-charging">-</span></p>
+                </div>
+            </section>
+
+            <!-- 本地儲存 -->
+            <section class="card">
+                <h2>本地儲存</h2>
+                <input type="text" id="storage-input" placeholder="輸入要儲存的內容">
+                <button id="storage-save-btn" class="btn">儲存</button>
+                <button id="storage-load-btn" class="btn">讀取</button>
+                <p id="storage-result">儲存的內容: 無</p>
+            </section>
+
+            <!-- 分享 API -->
+            <section class="card">
+                <h2>分享功能</h2>
+                <button id="share-btn" class="btn">分享此應用</button>
+            </section>
+        </main>
+
+        <!-- 全螢幕按鈕 -->
+        <button id="fullscreen-btn" title="全螢幕">⛶</button>
+
+        <footer>
+            <p>PWA Demo - 離線也能使用</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
